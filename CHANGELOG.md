@@ -3,6 +3,22 @@
 Versions of this specification and its vectors ([README](README.md#versions)). Each says what an
 implementation must change to follow it.
 
+## 1.1.0
+
+The decimals of `currencies.json` are CLDR 49's ([SPEC.md §25](SPEC.md#25-prices-in-a-currency)),
+the merchant's app's table: four currencies change.
+
+- HUF, COP and IDR have 0 decimals (2 before): an order of `"1999.50"` HUF, COP or IDR is now
+  `invalid_order` (`fiat`); `"1999"` and `"1999.00"` are `{minor: 1999, digits: 0}`. A shop whose
+  prices in these currencies carry a fraction rounds them before it makes an order: an
+  implementation never rounds a price.
+- RSD has 2 decimals (0 before): every order valid before stays valid, `"10"` RSD is
+  `{minor: 1000, digits: 2}`, and `"10.50"` RSD is valid.
+- Invoices already declared keep their decimals: an order's earlier invoices are read as declared
+  (§21), and the app reads their amounts exactly.
+- To follow it: copy `currencies.json` (and an implementation's own copy of the table, if it has
+  one), pass `vectors/fiat.json`.
+
 ## 1.0.0
 
 First public version: version 1 of the protocol.
