@@ -91,9 +91,9 @@
         "currency": "RSD"
       },
       "expected": {
-        "amount": "10",
-        "minor": "10",
-        "digits": 0,
+        "amount": "10.00",
+        "minor": "1000",
+        "digits": 2,
         "currency": "RSD"
       }
     },
@@ -101,6 +101,42 @@
       "input": {
         "amount": "10.5",
         "currency": "RSD"
+      },
+      "expected": {
+        "amount": "10.50",
+        "minor": "1050",
+        "digits": 2,
+        "currency": "RSD"
+      }
+    },
+    {
+      "input": {
+        "amount": "1999",
+        "currency": "HUF"
+      },
+      "expected": {
+        "amount": "1999",
+        "minor": "1999",
+        "digits": 0,
+        "currency": "HUF"
+      }
+    },
+    {
+      "input": {
+        "amount": "1999.00",
+        "currency": "HUF"
+      },
+      "expected": {
+        "amount": "1999",
+        "minor": "1999",
+        "digits": 0,
+        "currency": "HUF"
+      }
+    },
+    {
+      "input": {
+        "amount": "1999.50",
+        "currency": "HUF"
       },
       "expected": {
         "error": "invalid_order",
@@ -355,6 +391,10 @@
     },
     {
       "code": "RSD",
+      "expected": 2
+    },
+    {
+      "code": "HUF",
       "expected": 0
     },
     {

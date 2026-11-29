@@ -1031,12 +1031,15 @@ majority of the relays again ([§21](#21-one-order-one-invoice-at-a-time)).
 
 **Currencies**: an order is priced in a currency of [`currencies.json`](currencies.json), by its
 upper-case ISO 4217 code: ISO 4217 List One (SIX Group) without funds, precious metals, SDR, test
-and "no currency" codes. Each currency's decimals are those the merchant's app uses (CLDR, through
-ECMAScript `Intl`), because the app compares a sale's declared decimals with its own and leaves out
-the sales that differ: for 13 currencies they are not ISO 4217's minor units (AFN, ALL, IQD, IRR,
-KPW, LAK, LBP, MGA, MMK, RSD, SOS, SYP, YER have 0). Implementations MUST use this table, never
+and "no currency" codes. Each currency's decimals are CLDR 49's (`supplementalData.xml`,
+`currencyData`: the `digits` of the currency's `info`, else of `DEFAULT`, 2), the table of the
+merchant's app too: for 15 currencies they are not ISO 4217's minor units (AFN, ALL, COP, HUF, IDR,
+IQD, IRR, KPW, LAK, LBP, MGA, MMK, SOS, SYP, YER have 0). Implementations MUST use this table, never
 their platform's locale data, which differs between platforms and versions. The table changes with
-ISO 4217 and with the app.
+ISO 4217 and with CLDR, in a minor version
+([README](https://github.com/sattleme/checkout-spec/blob/main/README.md#versions)). A sale declared with
+other decimals (by an implementation of an earlier table) keeps them: its `minor` and `digits` are
+read as declared ([§21](#21-one-order-one-invoice-at-a-time)), and the app reads that amount exactly.
 
 **The price of an order**: `amount` matches `^([0-9]{1,15})(\.([0-9]{1,15}))?$` (nothing around
 it, no sign, no exponent); its fraction, without trailing zeros, has at most the currency's

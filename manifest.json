@@ -1,11 +1,11 @@
 {
   "description": "The files a repository that depends on this specification copies, with their SHA-256 (PORTING.md, \"The pinned copy of the specification\").",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": 1,
   "files": {
     "PORTING.md": "4aac8146349600b927d4f65143d7e9d4021064f66ad542c7f5599cd8981fdf8e",
-    "SPEC.md": "3a425ed06ef677b76d9678c5b39c5ce48acfc6883908aa842d86c4ffb1ee7c6e",
-    "currencies.json": "97c96880537d86c39f3302a08d5ba5d943b23cd141108d83da5d3781239bd9f1",
+    "SPEC.md": "b7fa15c525edb50d62561a6fec99f55926bd8a63d8c8e8a8bb2a0573e440ae5c",
+    "currencies.json": "3c1f83a72d854b9e071a9659233be26cd42ac3137c93734db39ebb2d2ceaa510",
     "vectors/app/app.json": "0aa3a4c6911c1ca564aea4b6dc6180f3d0c15753440ea305b4214382c6426ac2",
     "vectors/app/checkout-link.json": "2e3b81356c54e9daff9e008666da76d0e8bef98f03ef50ace45f3eecd7466257",
     "vectors/app/checkout-rest.json": "8693103f376937edfd2838b7e8f1f571286cfae03831408ccd4d81d18d806a56",
@@ -17,7 +17,7 @@
     "vectors/checkout-links.json": "bd3d90e4ca19502e4c3fd70ce1b31379d663228e8a21f0703c796790e9d61213",
     "vectors/conversions.json": "5246f0f7d125a044c7deb2b5a31b7360449a572ff26deb425c6f8bf51c8ddea6",
     "vectors/earlier-invoices.json": "455f03a6a860767bb334fa6d611cb5d91eb0fa20154d93ea35da6d364aeb702c",
-    "vectors/fiat.json": "ccdd95c5a1865e88c8c333493ef873e8d28a224573c008047e094c049f57d947",
+    "vectors/fiat.json": "5c0b60fb6cde307bd572d0d8805c798aab150e42563d3bf167c8178213e8ac7f",
     "vectors/https-urls.json": "1dd2ec6775ec0436bf226b7897a367308221849cdec3874d0ebf62001c69c3b2",
     "vectors/integration-keys.json": "8d10fddfc7ed3adc272ee02f3369f805e236527c3dfc149d278049377e682bb9",
     "vectors/invoice-checks.json": "eb2619b655bb76f4edf86171f7cca72c98ead1bd45f2c74a5779d10d5aea8d80",
