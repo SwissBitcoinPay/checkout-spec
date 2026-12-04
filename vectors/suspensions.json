@@ -1,0 +1,129 @@
+{
+  "description": "The suspension of the merchant's new payments (SPEC.md §14, `suspendedFrom`; SPEC.md §17, step 2). `channels`: the channel's `suspendedFrom` as written (`value`; absent: the field is absent) and the time it gives (`expected`: an integer of Unix seconds from 0 to 2^53 − 1), or null when there is none, the channel valid either way. `orders`: the `suspendedFrom` of the channel `createInvoice` read (`suspendedFrom`; null: none) and the server's time (`now`); `expected`: `{\"error\": \"suspended\"}` when `suspendedFrom` is at most `now`, before any other request, else null (the call goes on).",
+  "channels": [
+    {
+      "name": "absent",
+      "expected": null
+    },
+    {
+      "name": "2027-01-01T00:00:00Z",
+      "value": 1798761600,
+      "expected": 1798761600
+    },
+    {
+      "name": "0",
+      "value": 0,
+      "expected": 0
+    },
+    {
+      "name": "2^53 − 1",
+      "value": 9007199254740991,
+      "expected": 9007199254740991
+    },
+    {
+      "name": "written 1798761600.0 (a JSON number: its value)",
+      "value": 1798761600.0,
+      "expected": 1798761600
+    },
+    {
+      "name": "written 1.7987616e9 (a JSON number: its value)",
+      "value": 1.7987616e9,
+      "expected": 1798761600
+    },
+    {
+      "name": "2^53",
+      "value": 9007199254740992,
+      "expected": null
+    },
+    {
+      "name": "-1",
+      "value": -1,
+      "expected": null
+    },
+    {
+      "name": "a fraction",
+      "value": 1798761600.5,
+      "expected": null
+    },
+    {
+      "name": "a string",
+      "value": "1798761600",
+      "expected": null
+    },
+    {
+      "name": "null",
+      "value": null,
+      "expected": null
+    },
+    {
+      "name": "true",
+      "value": true,
+      "expected": null
+    },
+    {
+      "name": "an object",
+      "value": {
+        "at": 1798761600
+      },
+      "expected": null
+    }
+  ],
+  "orders": [
+    {
+      "name": "none",
+      "suspendedFrom": null,
+      "now": 1798761600,
+      "expected": null
+    },
+    {
+      "name": "a year ahead",
+      "suspendedFrom": 1830297600,
+      "now": 1798761600,
+      "expected": null
+    },
+    {
+      "name": "a second ahead",
+      "suspendedFrom": 1798761600,
+      "now": 1798761599,
+      "expected": null
+    },
+    {
+      "name": "now",
+      "suspendedFrom": 1798761600,
+      "now": 1798761600,
+      "expected": {
+        "error": "suspended"
+      }
+    },
+    {
+      "name": "a second ago",
+      "suspendedFrom": 1798761600,
+      "now": 1798761601,
+      "expected": {
+        "error": "suspended"
+      }
+    },
+    {
+      "name": "a year ago",
+      "suspendedFrom": 1798761600,
+      "now": 1830297600,
+      "expected": {
+        "error": "suspended"
+      }
+    },
+    {
+      "name": "0",
+      "suspendedFrom": 0,
+      "now": 1798761600,
+      "expected": {
+        "error": "suspended"
+      }
+    },
+    {
+      "name": "2^53 − 1",
+      "suspendedFrom": 9007199254740991,
+      "now": 1798761600,
+      "expected": null
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sattleme/checkout-spec/schemas/suspensions.schema.json",
+  "title": "vectors/suspensions.json",
+  "type": "object",
+  "properties": {
+    "description": {
+      "$ref": "common.schema.json#/$defs/description"
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "description": "The channel's `suspendedFrom` as written, any JSON value; absent: the field is absent."
+          },
+          "expected": {
+            "$ref": "#/$defs/suspendedFrom"
+          }
+        },
+        "required": ["name", "expected"],
+        "additionalProperties": false
+      }
+    },
+    "orders": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "suspendedFrom": {
+            "$ref": "#/$defs/suspendedFrom"
+          },
+          "now": {
+            "$ref": "common.schema.json#/$defs/unixSeconds"
+          },
+          "expected": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "error": {
+                    "const": "suspended"
+                  }
+                },
+                "required": ["error"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": ["name", "suspendedFrom", "now", "expected"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["description", "channels", "orders"],
+  "additionalProperties": false,
+  "$defs": {
+    "suspendedFrom": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

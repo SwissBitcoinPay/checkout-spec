@@ -1,10 +1,10 @@
 {
   "description": "The files a repository that depends on this specification copies, with their SHA-256 (PORTING.md, \"The pinned copy of the specification\").",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "protocol": 1,
   "files": {
-    "PORTING.md": "4aac8146349600b927d4f65143d7e9d4021064f66ad542c7f5599cd8981fdf8e",
-    "SPEC.md": "b7fa15c525edb50d62561a6fec99f55926bd8a63d8c8e8a8bb2a0573e440ae5c",
+    "PORTING.md": "be12556a516cdce6545586666f117f2664d37c80923aa683aaf0d4fb11cc1dbb",
+    "SPEC.md": "eb80a530c126221c0cb83232f03453e5caac43cda88f9e88512f007a62473a02",
     "currencies.json": "3c1f83a72d854b9e071a9659233be26cd42ac3137c93734db39ebb2d2ceaa510",
     "vectors/app/app.json": "0aa3a4c6911c1ca564aea4b6dc6180f3d0c15753440ea305b4214382c6426ac2",
     "vectors/app/checkout-link.json": "2e3b81356c54e9daff9e008666da76d0e8bef98f03ef50ace45f3eecd7466257",
@@ -38,6 +38,7 @@
     "vectors/rate-sources.json": "5dccc44ba05f7c7ee0bcbd853fda288666ac9a3ea9f8178469a69984939eef54",
     "vectors/redirect-urls.json": "85772def9b498fbea6a8d737e6e376ac731fbd842206aebf3f54ee8ac025a38e",
     "vectors/relay-reads.json": "cff554420c8f78a68177bdf2381e2ee0cd97b5206dd54b21940a068eb65efb08",
-    "vectors/relay-urls.json": "69f89ef5ccd5994aa532341404b5d89e097f2428207db4245333134db7c70cca"
+    "vectors/relay-urls.json": "69f89ef5ccd5994aa532341404b5d89e097f2428207db4245333134db7c70cca",
+    "vectors/suspensions.json": "6e3032ecd731e8f20f36e82f16bd9d1447e077afbaaee696d9853cc7af0e9a39"
   }
 }

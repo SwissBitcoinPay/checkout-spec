@@ -154,7 +154,10 @@ drifts unnoticed:
    case has none: the channel valid either way), its `reads` through the function that decides
    which explorers a read asks, and in what order, its `writes` through the making of a checkout
    link's record, and its `records` through the port's reading of a record, as a page reads it;
-   then end to end (step 5).
+   then end to end (step 5). `suspensions.json` likewise: its `channels` through the reading of the
+   channel (an otherwise valid channel whose `suspendedFrom` is the case's `value`, absent when the
+   case has none: the channel valid either way), its `orders` through `createInvoice`'s step 2, at
+   the case's `now`.
 5. **Write the integration tests**: a local relay (it keeps the newest event of each address, and
    can refuse an event, require NIP-42 authentication, cap its answers, honor a filter's `limit` or
    answer one without it oldest first, hide events, stay mute or answer late), a fake Lightning
@@ -164,7 +167,10 @@ drifts unnoticed:
    §15; one order, one invoice at a time (pending, its payment checked first, its rest invoice asked
    when underpaid as §31 says; paid, declared again; of several that may still be paid, their
    payments checked first, then the one a majority of the relays holds handed out); relay moves; a
-   removed integration; a mute relay that slows nothing (but the reads on every relay, §13: a
+   removed integration; a suspended one (`suspendedFrom` at most now: `createInvoice` fails with
+   `suspended` after reading the channel, before any other request, while `merchant()` gives
+   `suspendedFrom`, and `getStatus`, `waitForPayment`, the rest of an underpayment and
+   `findInvoices` go on); a mute relay that slows nothing (but the reads on every relay, §13: a
    lease's confirmation, the witnesses read again, the choice among several invoices that may still
    be paid: one timeout at most each, a relay that failed waited for once per call); a relay that
    hides a lease or a witness while another one that holds it answers late (the read on every relay
@@ -221,9 +227,10 @@ drifts unnoticed:
    ([below](#releases)).
 7. **Document**: the README (English: installing, the key as a secret, a quick start, prices in a
    currency and `currencyDigits`, the errors, what a removed integration stops
-   ([SPEC.md §14](SPEC.md#14-reading-the-channel)), and, when its calls run concurrently, that what
-   is injected is called so ([SPEC.md §4](SPEC.md#4-client))), the CHANGELOG, and the version of
-   this specification it implements.
+   ([SPEC.md §14](SPEC.md#14-reading-the-channel)), what a suspension stops and what a shop tells
+   its customer then ([SPEC.md §5](SPEC.md#5-errors)), and, when its calls run concurrently, that
+   what is injected is called so ([SPEC.md §4](SPEC.md#4-client))), the CHANGELOG, and the version
+   of this specification it implements.
 
 ## Continuous integration
 
@@ -356,3 +363,9 @@ but reads mempool.space where the merchant chose its own node, and writes no nod
 links' records (their pages then read mempool.space), even with `fallback` `"none"`, which the
 merchant set so that mempool.space is never asked: until it follows the change, its README and its
 CHANGELOG say so, and it follows the change in its next version.
+
+The channel's `suspendedFrom`, the time from which the merchant's account takes no new payment
+(SPEC.md §14, §17, from version 1.2.0), is another. A port that does not follow it yet goes on
+making invoices for a merchant whose app suspended its new payments, which then only the merchant's
+own devices stop: likewise, its README and its CHANGELOG say so until it follows the change, in its
+next version.

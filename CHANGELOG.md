@@ -3,6 +3,26 @@
 Versions of this specification and its vectors ([README](README.md#versions)). Each says what an
 implementation must change to follow it.
 
+## 1.2.0
+
+The channel's `suspendedFrom` stops new orders ([SPEC.md §14](SPEC.md#14-reading-the-channel),
+[§17](SPEC.md#17-creating-an-invoice)). The merchant's app writes it ahead of time (a year after the
+merchant last checked its wallet's recovery phrase, or 30 days after it first asks), so that a shop takes no new payment once it is
+past, without the merchant opening the app. An optional field: no new version of the channel, the
+protocol stays 1.
+
+- `createInvoice`: a channel whose `suspendedFrom` is at most now fails with a new error,
+  `suspended` (retryable), right after the channel is read, before any other request. Its message
+  is for the merchant (check the 12 recovery words in the sattle.me app); a shop tells its customer
+  `Bitcoin payments are unavailable for now.` ([SPEC.md §5](SPEC.md#5-errors)).
+- `merchant()`: a new field, `suspendedFrom` (an integer, or null), given during a suspension too.
+- Nothing else changes: `getStatus`, `waitForPayment` and `findInvoices` go on, an invoice made
+  before stays payable and checked, and the rest of its underpayment is still asked.
+- A port that does not follow it yet ignores the field and goes on making invoices
+  ([PORTING.md](PORTING.md#when-the-protocol-changes)).
+- To follow it: read `suspendedFrom` in the channel, add `suspended` to the errors and
+  `suspendedFrom` to the Merchant, pass `vectors/suspensions.json`.
+
 ## 1.1.0
 
 The decimals of `currencies.json` are CLDR 49's ([SPEC.md §25](SPEC.md#25-prices-in-a-currency)),
