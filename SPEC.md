@@ -73,6 +73,14 @@ With that key alone, the integrator's server:
 sattle.me runs no server and no API. Payments go straight to the merchant's wallet. The
 key can make invoices that pay the merchant and declare sales; it can never spend funds.
 
+The merchant's app may **suspend** the account's new payments, from a time it writes ahead in the
+channel (`suspendedFrom`, [§14](#14-reading-the-channel)) until the merchant checks its wallet's
+recovery phrase in the app: `createInvoice` then fails with `suspended`
+([§17](#17-creating-an-invoice)), and the invoices made before stay payable and checked.
+Implementations apply it from version 1.2.0 of this specification; an earlier one ignores the field.
+It stops new orders only: the merchant's Lightning address stays reachable, and a payment sent
+straight to it is not blocked ([§27](#27-security)).
+
 The customer's browser gets the invoice and the address alone, from the shop's page. Or, when the
 integrator asks for it, a **checkout link** ([§30](#30-checkout-links)): a URL of the merchant's web
 app, where the customer's browser reads the invoice from the relays, pays it, has its payment
@@ -236,10 +244,14 @@ what is left to pay, and how ([§31](#the-rest-of-an-underpayment)):
 ### Merchant
 
 `{ "businessName": <string>, "minSats": <string of digits>, "maxSats": <string of digits>,
-"onchainAddresses": <integer> }`: `minSats` and `maxSats` are the Lightning address's sendable sats
-([§16](#16-lightning-address)); `onchainAddresses` the number of addresses of the integration's lot
-([§31](#31-on-chain-payments)), leased or not. Never the merchant's Lightning address: the app never
-shows it to the integrator.
+"onchainAddresses": <integer>, "suspendedFrom": <integer or null> }`: `minSats` and `maxSats` are
+the Lightning address's sendable sats ([§16](#16-lightning-address)); `onchainAddresses` the number
+of addresses of the integration's lot ([§31](#31-on-chain-payments)), leased or not;
+`suspendedFrom` the channel's ([§14](#14-reading-the-channel)), the time from which the merchant's
+account takes no new payment, null without one: past, `createInvoice` fails with `suspended`
+([§17](#17-creating-an-invoice)); ahead, a shop may warn the merchant before it. `merchant()`
+succeeds during a suspension. Never the merchant's Lightning address: the app never shows it to the
+integrator.
 
 ## 4. Client
 
@@ -314,6 +326,7 @@ later, unchanged). A message never holds a secret ([§27](#27-security)).
 | `rate`                 | yes          | No usable price: invalid, too old, or a custom source failed ([§26](#26-rate-sources)).                                                           |                                            |
 | `checkout_unavailable` | no           | A checkout link was asked, and the merchant's app gives no web app for it ([§30](#30-checkout-links)).                                            |                                            |
 | `onchain_unavailable`  | yes          | The order can only be paid on-chain, and no address of the lot could be leased ([§31](#31-on-chain-payments)).                                    |                                            |
+| `suspended`            | yes          | The merchant's account takes no new payment: the channel's `suspendedFrom` is at most now ([§17](#17-creating-an-invoice)).                       |                                            |
 
 `param` is one of: `options`, `rateSource`, `coingeckoApiKey`, `fetch`, `WebSocket`,
 `relayTimeoutMs`, `httpTimeoutMs`, `logger`, `now`, `random`, `intervalMs`, `onStatus` (for
@@ -324,6 +337,13 @@ pending invoice when the order asked for one and that invoice may still be paid 
 [§21](#21-one-order-one-invoice-at-a-time)), else null. `status` of `order_paid` is the invoice's
 `paid` PaymentStatus; `preimage` its preimage, null when it was paid otherwise than by its own
 Lightning invoice (on-chain, or mixed).
+
+The message of `suspended` is
+`The merchant's account takes no new payment: its owner must check the 12 recovery words in the sattle.me app.`:
+it is for the merchant and the shop's logs. Once the merchant checked its recovery phrase, its app
+writes `suspendedFrom` ahead again, and the same call succeeds. A shop tells its customer
+`Bitcoin payments are unavailable for now.` (in the shop's language), nothing about the recovery
+words.
 
 ## 6. Text
 
@@ -644,6 +664,13 @@ it, log a warning. No valid copy: not found (with a newer-format flag when one w
     mempool.space), and the channel stays valid. The merchant's app writes it when the
     merchant sets one. A reader that does not know it ignores it (below): it is no new version of
     the channel.
+  - `suspendedFrom` absent, or the time from which the merchant's account takes no new payment
+    ([§17](#17-creating-an-invoice)): an integer of Unix seconds from 0 to 2^53 − 1; absent, or
+    anything else (a fraction, a string, a negative number, `null`, above 2^53 − 1), there is none,
+    and the channel stays valid. The merchant's app writes it ahead of time, once it asks the
+    merchant to check its wallet's recovery phrase (its 12 words) every year: 30 days after it first
+    asks, then a year after each check. A reader that does not know it ignores it (below): it is no new version of the channel.
+    Vectors: `suspensions.json`, `channels`.
 - Other fields are the app's own and MUST be ignored (so that a change to them never stops a shop).
 
 **Reading the channel**:
@@ -757,8 +784,10 @@ the Invoice's `note`. Every refusal is `invalid_order` naming the parameter: `re
 ### The steps
 
 1. Check the order (above), before any request.
-2. Read the channel ([§14](#14-reading-the-channel)). With `checkout`: the channel gives no checkout
-   origin, `checkout_unavailable`.
+2. Read the channel ([§14](#14-reading-the-channel)). Its `suspendedFrom` at most now: `suspended`,
+   before any other request (no pay request, no rate, no address leased, no link, nothing
+   declared). With `checkout`: the channel gives no checkout origin, `checkout_unavailable`.
+   Vectors: `suspensions.json`, `orders`.
 3. At the same time: check the earlier invoices of the order
    ([§21](#21-one-order-one-invoice-at-a-time)); ask the pay request
    ([§16](#16-lightning-address)); for `fiat`, ask the rate of its sources ([§26](#26-rate-sources)). An error of
@@ -802,6 +831,12 @@ The link is published before the declaration: when the link fails, nothing is de
 same order gets a new invoice at once; when the declaration fails, the link's URL was never given
 and its keys are forgotten, so nobody can open it. Its URL is given only once both are on a
 majority: the customer only ever opens the link of a declared invoice.
+
+A suspension (step 2) stops new invoices only. The order's earlier invoices are not checked then
+(step 3): the shop shows the Invoice it stored, which `findInvoices` also finds. `merchant()`,
+`getStatus`, `waitForPayment` and `findInvoices` never fail with `suspended`: an invoice made before
+stays payable and is checked as any other, and the rest of its underpayment is still asked
+([§31](#the-rest-of-an-underpayment)).
 
 Within one client, calls for the same `ref` run one after the other (otherwise two would both pass
 step 3, and their records of one address, of one author, would replace each other). Across
@@ -996,7 +1031,9 @@ Before asking, `getStatus` checks the stored invoice; else `invalid_order` (`inv
 
 Every member these rules read is there, but `onchainAddress` ([§2](#2-conventions): one left out
 is not `null`); the others are not read. The check proves that an invoice is well formed, never who
-made it ([§27](#27-security)). Only the order holding an invoice is marked paid with it. Vectors:
+made it ([§27](#27-security)). Only the order holding an invoice is marked paid with it. The
+channel's `suspendedFrom` changes nothing here: an invoice made before a suspension is checked as
+any other ([§17](#17-creating-an-invoice)). Vectors:
 `payments.json` (an invoice without an address, and stored invoices checked),
 `onchain-payments.json`.
 
@@ -1021,11 +1058,12 @@ stopped first, as every call closes its connections when it is done
 
 ## 24. Finding an order's invoices
 
-`findInvoices(ref)`: checks `ref`, reads the channel, then the sale's declarations
-([§21](#21-one-order-one-invoice-at-a-time)): the DeclaredInvoices, oldest first. To find an
-order's invoice again after a failure. It publishes nothing: to show an order's invoice again, call
-`createInvoice`, whose `invoice_pending` carries the pending invoice once its records are on a
-majority of the relays again ([§21](#21-one-order-one-invoice-at-a-time)).
+`findInvoices(ref)`: checks `ref`, reads the channel (whatever its `suspendedFrom`), then the
+sale's declarations ([§21](#21-one-order-one-invoice-at-a-time)): the DeclaredInvoices, oldest
+first. To find an order's invoice again after a failure. It publishes nothing: to show an order's
+invoice again, call `createInvoice`, whose `invoice_pending` carries the pending invoice once its
+records are on a majority of the relays again ([§21](#21-one-order-one-invoice-at-a-time)), but
+for a suspension: `createInvoice` then fails with `suspended` ([§17](#17-creating-an-invoice)).
 
 ## 25. Prices in a currency
 
@@ -1185,6 +1223,12 @@ of one source is that source alone. Vectors: `rate-sources.json`.
   for no order, nor for the next order that leases the address (it is then paid already, and left
   out). A replacement (RBF) of a payment in time counts for its order, for at most what that
   payment paid: what it pays more is late.
+- **The suspension** of the merchant's new payments (the channel's `suspendedFrom`,
+  [§14](#14-reading-the-channel)) is a rule of the merchant's app, which implementations apply from
+  version 1.2.0 of this specification: it bounds no attacker. An earlier implementation, or anybody
+  who holds the integration key, can still make invoices; and nothing that pays the merchant is
+  blocked: its Lightning address stays reachable, a payment sent straight to it or to an address of
+  the lot reaches the wallet, and an invoice made before the suspension stays payable.
 - **Rest invoices** ([§31](#the-rest-of-an-underpayment)) are declared before they are in a status
   or a rest record, as any invoice. A rest record is signed by the rest secret, which only the
   integration key derives: whoever holds a checkout link's URL reads its rest records (the rest key
@@ -1326,6 +1370,7 @@ an error is written `{"error": <code>}` (with `param` when the error has one).
 | `relay-urls.json`           | [§9](#9-relay-lists).                                                                                              |
 | `nostr-events.json`         | [§11](#11-nostr-events): event ids, the escapes of their strings.                                                  |
 | `relay-reads.json`          | [§13](#13-relays): paged and complete reads, page after page; reads on every relay.                                |
+| `suspensions.json`          | [§14](#14-reading-the-channel), [§17](#17-creating-an-invoice): the channel's `suspendedFrom`, orders suspended.   |
 | `https-urls.json`           | [§15](#15-http): https URLs, their hosts, Lightning addresses' pay URLs.                                           |
 | `pay-requests.json`         | [§16](#16-lightning-address): pay requests read, their sendable sats and description hash.                         |
 | `earlier-invoices.json`     | [§21](#21-one-order-one-invoice-at-a-time): an order's invoices from its records, step 1.                          |
@@ -2441,6 +2486,9 @@ record is known on a majority or not: that is published again, below), asks for 
    invoice's `sats` and `expiresAt`: it gives the declaration's price and note;
 3. the rest is within the Lightning address's sendable sats ([§16](#16-lightning-address), its pay
    request asked then).
+
+A suspension of the merchant's new payments ([§17](#17-creating-an-invoice)) is no condition: the
+rest of an order made before is still asked.
 
 `now` here is read when the check decides, once its turn to ask came (after the rest invoices were
 read again, below), never earlier: a check that waited for another one has less time left.

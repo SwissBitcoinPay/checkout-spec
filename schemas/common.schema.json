@@ -56,7 +56,8 @@
             "unsupported_currency",
             "rate",
             "checkout_unavailable",
-            "onchain_unavailable"
+            "onchain_unavailable",
+            "suspended"
           ]
         },
         "param": {

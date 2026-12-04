@@ -56,7 +56,8 @@ of the app's checkout links, and the on-chain rules (deposit addresses, leases, 
 methods of an order, on-chain statuses, the rest of an underpayment: its keys, records, declarations
 and when it is asked; the merchant's tolerance, acceptance records, the merchant's acceptances; the
 merchant's Bitcoin node: its URL, the channel's field, which explorers a read asks, the node of a
-checkout link's record), the complete reads of relays, and an order's earlier invoices.
+checkout link's record), the complete reads of relays, an order's earlier invoices, and the
+channel's `suspendedFrom` with the orders it stops.
 
 ## Reporting a problem
 

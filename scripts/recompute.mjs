@@ -38,6 +38,8 @@
 //   check.
 // - vectors/nostr-events.json (§11): event ids, with a serializer of its own (not JSON.stringify).
 // - vectors/pay-requests.json (§15, §16): pay requests read from the answers of their pay URLs.
+// - vectors/suspensions.json (§14, §17, the suspension of the merchant's new payments): the
+//   channel's `suspendedFrom` read, and when `createInvoice` fails with `suspended`.
 import { deepStrictEqual } from "node:assert/strict";
 import { timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -3039,6 +3041,31 @@ function payRequestOf(http) {
 
 for (const c of read("vectors/pay-requests.json").cases) {
   check(`pay request: ${c.name}`, () => expect(payRequestOf(c.http), c.expected));
+}
+
+// ---- The suspension of new payments (SPEC.md §14, §17) ------------------------------------------
+
+/**
+ * §14: the channel's `suspendedFrom` (`present` false: absent), an integer of Unix seconds from 0
+ * to 2^53 − 1 (any spelling of a JSON number: its value), or null for none.
+ */
+const suspendedFromOf = (present, value) =>
+  present && typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+
+/** §17, step 2: `suspended` once `suspendedFrom` is at most now, else null (the call goes on). */
+const suspensionOf = (suspendedFrom, now) =>
+  suspendedFrom !== null && suspendedFrom <= now ? { error: "suspended" } : null;
+
+const suspensions = read("vectors/suspensions.json");
+for (const c of suspensions.channels) {
+  check(`channel's suspendedFrom: ${c.name}`, () =>
+    expect(suspendedFromOf(Object.hasOwn(c, "value"), c.value), c.expected)
+  );
+}
+for (const c of suspensions.orders) {
+  check(`order suspended: ${c.name}`, () =>
+    expect(suspensionOf(c.suspendedFrom, c.now), c.expected)
+  );
 }
 
 if (failures.length > 0) {
