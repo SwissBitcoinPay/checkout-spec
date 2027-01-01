@@ -1592,15 +1592,17 @@ Anything else is an invalid link: nothing of it is shown. Vectors: `checkout-lin
 Browsers never send the fragment (after `#`) to the web app's host: it sees neither the key nor
 the relays.
 
-**Reading the fragment** (the part after `#`), split on `.`:
+**Reading the fragment** (the part after `#`), split on `.`. A first part `p` is taken: it marks
+the payment pages of the merchant's app, which the page reads before these rules. It is not a
+checkout link, and no format of checkout link will ever use it. Otherwise:
 
 1. A first part of 1 to 8 characters `a–z 0–9` other than `c`: a link of a newer format.
 2. A first part `c`: exactly three more parts, each strict base64url ([§2](#2-conventions)):
    `<author>` 32 bytes and the x coordinate of a point of secp256k1 (BIP-340 `lift_x`), `<key>` 32
    bytes, `<relays>` a valid list (as step 5 of [§8](#8-the-integration-key)). Anything else is
    invalid.
-3. Any other first part: not a checkout link (the merchant's other links on that page have a first
-   part longer than 8 characters).
+3. Any other first part: not a checkout link (the merchant's other links on that page, its payment
+   pages aside, have a first part longer than 8 characters).
 
 Vectors: `checkout-links.json`, `urls` and `fragments`.
 
@@ -1832,6 +1834,10 @@ The lease's JSON (inside), which only the sale and the merchant read:
   once confirmed ([Leasing an address](#leasing-an-address), step 3.4), after `taker` and
   `tolerance`. Only the sale reads it ([§21](#21-one-order-one-invoice-at-a-time)); a reader that
   does not know it ignores it, so it is no new version of the lease either.
+
+The payment pages of the merchant's app lease addresses in the same registry too, with `invoice` and
+`verifyUrl` both `null`, from lots of their own: an integration never reads those lots, and none of
+their addresses is in its own.
 
 **Opening a lease** of an address, as anyone holding the registry key (the outside only), whatever
 its author: the event's `id` is checked first (it is its hash, [§11](#11-nostr-events); one that is
