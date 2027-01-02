@@ -3,6 +3,16 @@
 Versions of this specification and its vectors ([README](README.md#versions)). Each says what an
 implementation must change to follow it.
 
+## 1.2.1
+
+Wording only: what the payment pages of the merchant's app share with this specification. An
+implementation changes nothing.
+
+- The first part `p` of a fragment of `/pay` marks those pages: no format of checkout link will use
+  it ([SPEC.md §30](SPEC.md#30-checkout-links)).
+- Those pages write leases in the merchant's registry too, without an invoice, from lots of their own
+  ([SPEC.md §31](SPEC.md#31-on-chain-payments)).
+
 ## 1.2.0
 
 The channel's `suspendedFrom` stops new orders ([SPEC.md §14](SPEC.md#14-reading-the-channel),

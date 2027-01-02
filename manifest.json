@@ -1,10 +1,10 @@
 {
   "description": "The files a repository that depends on this specification copies, with their SHA-256 (PORTING.md, \"The pinned copy of the specification\").",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "protocol": 1,
   "files": {
     "PORTING.md": "be12556a516cdce6545586666f117f2664d37c80923aa683aaf0d4fb11cc1dbb",
-    "SPEC.md": "eb80a530c126221c0cb83232f03453e5caac43cda88f9e88512f007a62473a02",
+    "SPEC.md": "296f89c99b4548b227734bc96b3e0e201f1c489c8c62792d0db55325753e8736",
     "currencies.json": "3c1f83a72d854b9e071a9659233be26cd42ac3137c93734db39ebb2d2ceaa510",
     "vectors/app/app.json": "0aa3a4c6911c1ca564aea4b6dc6180f3d0c15753440ea305b4214382c6426ac2",
     "vectors/app/checkout-link.json": "2e3b81356c54e9daff9e008666da76d0e8bef98f03ef50ace45f3eecd7466257",
